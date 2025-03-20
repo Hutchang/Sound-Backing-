@@ -20,7 +20,7 @@ struct sound_seg {
 
 // Load a WAV file into buffer
 void wav_load(const char* filename, int16_t* dest){
-    FILE* file = fopen(fname, "rb");
+    FILE* file = fopen(filename, "rb");
 
     // Skip the WAV header (44 bytes)
     fseek(file, 44, SEEK_SET);
@@ -79,7 +79,7 @@ void wav_save(const char* fname, int16_t* src, size_t len){
     fwrite(subchunk2ID, 1, 4, file);  
 
     uint32_t subchunk2Size = len * 2;
-    fwrite(&subchunk2Size, 4, 1 file);
+    fwrite(&subchunk2Size, 4, 1, file);
 
     fwrite(src, 2, len, file);
 
