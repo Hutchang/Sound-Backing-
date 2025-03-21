@@ -10,12 +10,8 @@
 
 
 struct sound_seg {
-    //unsigned char header[44];
-
     int16_t* audio_data;
     size_t data_size;
-
-    //TODO
 };
 
 // Load a WAV file into buffer
@@ -88,6 +84,7 @@ void wav_save(const char* fname, int16_t* src, size_t len){
 // Initialize a new sound_seg object
 struct sound_seg* tr_init() {
     struct sound_seg  *track = (struct sound_seg*)malloc(sizeof(struct sound_seg));
+    track -> data_size = 0;
     return track;
 }
 
@@ -98,7 +95,8 @@ void tr_destroy(struct sound_seg* obj) {
 
 // Return the length of the segment
 size_t tr_length(struct sound_seg* seg) {
-    return (size_t)-1;
+    size_t length = seg -> data_size;
+    return length - 1;
 }
 
 // Read len elements from position pos into dest
