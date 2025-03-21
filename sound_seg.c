@@ -10,7 +10,7 @@
 
 
 struct sound_seg {
-    unsigned char header[44];
+    //unsigned char header[44];
 
     int16_t* audio_data;
     size_t data_size;
@@ -46,11 +46,10 @@ void wav_save(const char* fname, int16_t* src, size_t len){
     uint32_t chunksize = len*2 + 36;
     fwrite(&chunksize, 4, 1, file); 
 
-    // The "WAVE" chunk ID
     unsigned char format[] = {'W', 'A', 'V', 'E'};
     fwrite(format, 1, 4, file);  
 
-    // The "fmt " subchunk ID
+
     unsigned char subchunk1ID[] = {'f', 'm', 't', ' '}; 
     fwrite(subchunk1ID, 1, 4, file);  
 
@@ -66,16 +65,16 @@ void wav_save(const char* fname, int16_t* src, size_t len){
     uint32_t sample_rate = 8000; 
     fwrite(&sample_rate, 4, 1, file);  
 
-    uint32_t byte_rate = sample_rate * 16 * chan_num / 8;  // Byte rate (Sample Rate * BitsPerSample * Channels / 8)
+    uint32_t byte_rate = sample_rate * 16 * chan_num / 8; 
     fwrite(&byte_rate, 4, 1, file);  
 
-    uint16_t block_align = chan_num * 16 / 8;  // Block align (number of bytes per sample frame)
+    uint16_t block_align = chan_num * 16 / 8; 
     fwrite(&block_align, 2, 1, file);  
 
-    uint16_t bps = 16;  // Bits per sample (16 bits)
-    fwrite(&bps, 2, 1, file);  // Correct: Writing the bits per sample (16)
+    uint16_t bps = 16; 
+    fwrite(&bps, 2, 1, file);  
 
-    unsigned char subchunk2ID[] = {'d', 'a', 't', 'a'};  // Marks the start of the data chunk
+    unsigned char subchunk2ID[] = {'d', 'a', 't', 'a'};  
     fwrite(subchunk2ID, 1, 4, file);  
 
     uint32_t subchunk2Size = len * 2;
@@ -83,13 +82,13 @@ void wav_save(const char* fname, int16_t* src, size_t len){
 
     fwrite(src, 2, len, file);
 
-
     fclose(file);
 }
 
 // Initialize a new sound_seg object
 struct sound_seg* tr_init() {
-    return NULL;
+    struct sound_seg  *track = (struct sound_seg*)malloc(sizeof(struct sound_seg));
+    return track;
 }
 
 // Destroy a sound_seg object and free all allocated memory
