@@ -8,7 +8,4 @@ sound_seg: $(SRC)
 		gcc -c $(SRC) $(CFLAGS) -o $(OBJ)
 
 clean: 
-		rm sound_seg 
-
-run:	
-		./sound_seg
+		rm -f $(OBJ) 
