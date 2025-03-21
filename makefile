@@ -4,7 +4,7 @@ OBJ = sound_seg.o
 CFLAGS = -DDEBUG -fsanitize=address -W -Wall -pedantic -ansi
 
 
-sound_seg: $(SRC)
+$(OBJ): $(SRC)
 		gcc -c $(SRC) $(CFLAGS) -o $(OBJ)
 
 clean: 
