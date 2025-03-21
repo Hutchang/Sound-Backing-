@@ -6,7 +6,7 @@ CFLAGS = -DDEBUG -fsanitize=address -W -Wall
 all: $(OBJ)
 
 $(OBJ): $(SRC)
-		gcc -c $(SRC) $(CFLAGS) -o $(OBJ)
+		gcc -c $(SRC)  -o $(OBJ)
 
 clean: 
 		rm -f $(OBJ) 
