@@ -39,7 +39,7 @@ void wav_save(const char* fname, int16_t* src, size_t len){
     unsigned char chunkID[] = {'R', 'I', 'F', 'F'};
     fwrite(chunkID, 1, 4, file);  
 
-    uint32_t chunksize = len*2 + 36;
+    uint32_t chunksize = len*sizeof(int16_t) + 36;
     fwrite(&chunksize, 4, 1, file); 
 
     unsigned char format[] = {'W', 'A', 'V', 'E'};
@@ -85,6 +85,7 @@ void wav_save(const char* fname, int16_t* src, size_t len){
 struct sound_seg* tr_init() {
     struct sound_seg  *track = (struct sound_seg*)malloc(sizeof(struct sound_seg));
     track -> data_size = 0;
+    track -> audio_data = (int16_t*)malloc(sizeof(int16_t) * 1);
     return track;
 }
 
@@ -112,7 +113,7 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
     if(pos + len > track->data_size){
         track -> data_size = pos + len - 1;
-        track -> audio_data = realloc(track -> audio_data, track -> data_size + 1);
+        track -> audio_data = realloc(track -> audio_data, sizeof(int16_t)*(track -> data_size + 1));
     }
     for(size_t i = 0; i < len; i++){
         *((track -> audio_data) + pos + i) = *(src + i);
