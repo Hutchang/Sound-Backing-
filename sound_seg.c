@@ -90,7 +90,8 @@ struct sound_seg* tr_init() {
 
 // Destroy a sound_seg object and free all allocated memory
 void tr_destroy(struct sound_seg* obj) {
-    return;
+    free(obj -> audio_data);
+    free(obj);
 }
 
 // Return the length of the segment
@@ -101,11 +102,17 @@ size_t tr_length(struct sound_seg* seg) {
 
 // Read len elements from position pos into dest
 void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
-    return;
+    int16_t *data = track -> audio_data;
+    for(size_t i = 0; i < len; i++){
+        *(dest + i) = *(data + i + pos);
+    }
 }
 
 // Write len elements from src into position pos
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
+    if(pos + len > track->data_size){
+
+    }
     return;
 }
 
