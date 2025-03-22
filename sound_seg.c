@@ -97,7 +97,7 @@ void tr_destroy(struct sound_seg* obj) {
 // Return the length of the segment
 size_t tr_length(struct sound_seg* seg) {
     size_t length = seg -> data_size;
-    return length - 1;
+    return length;
 }
 
 // Read len elements from position pos into dest
@@ -111,7 +111,7 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
 // Write len elements from src into position pos
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
     if(pos + len > track->data_size){
-        track -> data_size = pos + len;
+        track -> data_size = pos + len - 1;
         track -> audio_data = realloc(track -> audio_data, track -> data_size + 1);
     }
     for(size_t i = 0; i < len; i++){
