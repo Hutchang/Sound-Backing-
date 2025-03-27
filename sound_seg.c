@@ -10,8 +10,19 @@
 
 
 struct sound_seg {
+    struct node* head;
+    size_t num_nodes;
+};
+
+struct node {
+    struct node* prev;
+    struct node* next;
+    struct node* shared;
     int16_t* audio_data;
+    char parent;
+    char child;
     size_t data_size;
+
 };
 
 // Load a WAV file into buffer
@@ -84,42 +95,67 @@ void wav_save(const char* fname, int16_t* src, size_t len){
 // Initialize a new sound_seg object
 struct sound_seg* tr_init() {
     struct sound_seg  *track = (struct sound_seg*)malloc(sizeof(struct sound_seg));
-    track -> data_size = 0;
-    track -> audio_data = (int16_t*)malloc(sizeof(int16_t) * 1);
+    struct node* n = (struct node*)malloc(sizeof(struct node));
+    n-> audio_data = (int16_t*)malloc(sizeof(int16_t) * 1);
+
+    n -> prev = NULL;
+    n -> next = NULL;
+    n -> shared = NULL;
+    n -> data_size = 0;
+    n -> parent = 'n';
+    n -> child = 'n';
+
+    track -> head = n;
+    track -> num_nodes = 1;
     return track;
 }
 
 // Destroy a sound_seg object and free all allocated memory
 void tr_destroy(struct sound_seg* obj) {
-    free(obj -> audio_data);
+    struct node *current = obj->head;
+    while (current) {
+        struct node *next = current->next;
+        free(current->audio_data);
+        current->audio_data = NULL;
+        free(current);
+        current = next;
+    }
     free(obj);
 }
 
 // Return the length of the segment
 size_t tr_length(struct sound_seg* seg) {
-    size_t length = seg -> data_size;
-    return length;
+    if(seg->num_nodes == 1){
+        return (seg->head)->data_size;
+    }
+    
+    return 0;
 }
 
 // Read len elements from position pos into dest
 void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
-    int16_t *data = track -> audio_data;
-    for(size_t i = 0; i < len; i++){
-        *(dest + i) = *(data + i + pos);
+    if(track->num_nodes == 1){
+        int16_t *data = (track -> head)->audio_data;
+        for(size_t i = 0; i < len; i++){
+            *(dest + i) = *(data + i + pos);
+        } 
     }
 }
 
 // Write len elements from src into position pos
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
-    if(pos + len > track->data_size && len > 0){
-        track -> data_size = pos + len;
-        track -> audio_data = realloc(track -> audio_data, sizeof(int16_t)*(track -> data_size + 1));
-    }
-    if(len > 0){
-        for(size_t i = 0; i < len; i++){
-            *((track -> audio_data) + pos + i) = *(src + i);
+    if(track->num_nodes == 1){
+        if(pos + len > (track->head)->data_size && len > 0){
+            (track-> head)->data_size = pos + len;
+            (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
+        }
+        if(len > 0){
+            for(size_t i = 0; i < len; i++){
+                *(((track->head)->audio_data) + pos + i) = *(src + i);
+            }
         }
     }
+
 }
 
 // Delete a range of elements from the track
