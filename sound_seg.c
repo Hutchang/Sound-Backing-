@@ -128,12 +128,16 @@ size_t tr_length(struct sound_seg* seg) {
     // if(seg->num_nodes == 1){
     //     return (seg->head)->data_size;
     // }
-    if(seg->nums == 1){
+    if(seg->num_nodes == 1){
         struct node cur = *(seg->head);
         int counter = 0;
         while(cur != NULL){
+            if(cur.shared != NULL){
+                counter+= (cur.shared).data_size;
+                counter++;
+            }
             counter += cur.data_size;
-            counter ++;
+            counter++;
         }
         return counter--;
     }
