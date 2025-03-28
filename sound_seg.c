@@ -125,9 +125,19 @@ void tr_destroy(struct sound_seg* obj) {
 
 // Return the length of the segment
 size_t tr_length(struct sound_seg* seg) {
-    if(seg->num_nodes == 1){
-        return (seg->head)->data_size;
+    // if(seg->num_nodes == 1){
+    //     return (seg->head)->data_size;
+    // }
+    if(seg->nums == 1){
+        struct node cur = *(seg->head);
+        int counter = 0;
+        while(cur != NULL){
+            counter += cur.data_size;
+            counter ++;
+        }
+        return counter--;
     }
+    
     
     return 0;
 }
