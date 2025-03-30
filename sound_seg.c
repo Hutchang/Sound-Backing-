@@ -18,6 +18,7 @@ struct node {
     struct node* prev;
     struct node* next;
     struct node* shared;
+    short num_shared;
     int16_t* audio_data;
     char parent;
     char child;
@@ -101,6 +102,7 @@ struct sound_seg* tr_init() {
     n -> prev = NULL;
     n -> next = NULL;
     n -> shared = NULL;
+    m -> num_shared = 0;
     n -> data_size = 0;
     n -> parent = 'n';
     n -> child = 'n';
@@ -125,21 +127,24 @@ void tr_destroy(struct sound_seg* obj) {
 
 // Return the length of the segment
 size_t tr_length(struct sound_seg* seg) {
-    // if(seg->num_nodes == 1){
-    //     return (seg->head)->data_size;
-    // }
     struct node* cur = seg->head;
     int counter = 0;
      while(cur != NULL){
-        if(cur->shared != NULL){
-            counter+= (cur->shared)->data_size;
-            counter++;
+        if(cur->num_shared > 0){
+            size_t count_shared = 0;
+            struct node* n = cur->shared;
+            while(count_shared < cur->num_shared){
+                counter += n->data_size;
+                counter++;
+                n = n->next;
+                count_shared++;
+            }
         }
         counter += cur->data_size;
         counter++;
         cur = cur->next;
     }
-    counter --;
+    counter--;
     return counter;
 
 }
@@ -151,6 +156,54 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
         for(size_t i = 0; i < len; i++){
             *(dest + i) = *(data + i + pos);
         } 
+    }
+    else if(track->num_nodes >= 1){
+        struct node* cur = track -> head;
+        struct node* prev = NULL;
+        size_t shared_flag = 0;
+        size_t count_shared = 0;
+        size_t sum = 0;
+
+        while(sum <= pos){
+            if(sum + (cur->data_size) >= pos){
+                break;
+            }
+            else{
+                sum += (cur->data_size);
+                if(prev != NULL || shared_flag == 1){
+                    sum++;
+                }
+
+                if(shared_flag == 1){
+                    if(count_shared >= prev->num_shared){
+                        prev = prev;
+                        cur = prev->next;
+                        shared_flag = 0;
+                        count_shared = 0;
+                    }
+                    else if (count_shared < prev->num_shared){
+                        prev = prev;
+                        cur = cur->next;
+                        count_shared++;
+                    }
+                }
+
+                else if((cur->shared) != NULL){
+                    prev = cur;
+                    cur = cur->shared;
+                    shared_flag = 1;
+                    count_shared = 1;
+                }
+
+                else if(cur->shared == NULL){
+                    prev = cur;
+                    cur = cur->next;
+                }
+            }
+        }
+
+
+
     }
 }
 
