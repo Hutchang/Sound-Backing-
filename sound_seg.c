@@ -102,7 +102,7 @@ struct sound_seg* tr_init() {
     n -> prev = NULL;
     n -> next = NULL;
     n -> shared = NULL;
-    m -> num_shared = 0;
+    n -> num_shared = 0;
     n -> data_size = 0;
     n -> parent = 'n';
     n -> child = 'n';
