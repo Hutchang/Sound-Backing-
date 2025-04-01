@@ -414,6 +414,46 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
         }
     }
 
+    size_t offset = pos - sum;
+
+    
+    while (cur && deleted < len) {
+        size_t to_delete = cur->data_size - offset;
+        if (to_delete > len - deleted) {
+            to_delete = len - deleted;
+        }
+
+        for (size_t i = offset + to_delete; i < cur->data_size; i++) {
+            cur->audio_data[i - to_delete] = cur->audio_data[i];
+        }
+
+        cur->data_size -= to_delete;
+        deleted += to_delete;
+        offset = 0;
+
+        
+        if (cur->data_size == 0) {
+            struct node* next = cur->next;
+
+            if (prev) prev->next = next;
+            if (next) next->prev = prev;
+
+            if (cur == track->head) {
+                track->head = next;
+            }
+
+            free(cur->audio_data);
+            free(cur);
+            track->num_nodes--;
+
+            cur = next;
+        } else {
+            prev = cur;
+            cur = cur->next;
+        }
+    }
+
+
     return true;
 }
 
