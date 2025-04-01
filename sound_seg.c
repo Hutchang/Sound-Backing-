@@ -15,7 +15,6 @@ struct sound_seg {
 };
 
 struct node {
-    struct node* prev;
     struct node* next;
     struct node* shared;
     short num_shared;
@@ -99,7 +98,6 @@ struct sound_seg* tr_init() {
     struct node* n = (struct node*)malloc(sizeof(struct node));
     n-> audio_data = (int16_t*)malloc(sizeof(int16_t) * 1);
 
-    n -> prev = NULL;
     n -> next = NULL;
     n -> shared = NULL;
     n -> num_shared = 0;
@@ -163,6 +161,7 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
         size_t shared_flag = 0;
         size_t count_shared = 0;
         size_t sum = 0;
+        size_t copied = 0;
 
         while(sum <= pos){
             if(sum + (cur->data_size) >= pos){
@@ -173,7 +172,6 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
                 if(prev != NULL || shared_flag == 1){
                     sum++;
                 }
-
                 if(shared_flag == 1){
                     if(count_shared >= prev->num_shared){
                         prev = prev;
@@ -187,14 +185,12 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
                         count_shared++;
                     }
                 }
-
                 else if((cur->shared) != NULL){
                     prev = cur;
                     cur = cur->shared;
                     shared_flag = 1;
                     count_shared = 1;
                 }
-
                 else if(cur->shared == NULL){
                     prev = cur;
                     cur = cur->next;
@@ -202,8 +198,56 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
             }
         }
 
+        // if(len < ((cur->data_size) + 1) - (pos - sum)){
+        //     int16_t *data = cur->audio_data;
+        //     for(int i = 0; i < len; i++){
+        //         *(dest + i) = *(data + (pos - sum) + i);
+        //     }
+        // }
 
+        for (size_t i = (pos - sum); i < cur->data_size && copied < len; i++) {
+            dest[copied++] = cur->audio_data[i];
+        }
 
+        // else{
+            // int16_t *data = cur->audio_data;
+            // for(int i = pos - sum; i < cur->data_size; i++){
+            //     dest[copied++]= *(data + (pos - sum) + i);
+            // }
+
+            while(copied < len){
+                if (shared_flag == 1) {
+                    if (count_shared >= prev->num_shared){
+                        prev = prev;
+                        cur = prev->next;
+                        shared_flag = 0;
+                        count_shared = 0;
+                    } 
+                    else{
+                        prev = prev;
+                        cur = cur->next;
+                        count_shared++;
+                    }
+                } 
+                else if (cur->shared != NULL){
+                    prev = cur;
+                    cur = cur->shared;
+                    shared_flag = 1;
+                    count_shared = 1;
+                } 
+                else{
+                    prev = cur;
+                    cur = cur->next;
+                }
+    
+                if (!cur) break;
+    
+                int16_t* data = cur->audio_data;
+                for (size_t i = 0; i < cur->data_size && copied < len; i++) {
+                    dest[copied++] = data[i];
+                }
+            }
+        //}
     }
 }
 
@@ -220,11 +264,156 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
             }
         }
     }
+    else{
+        struct node* cur = track -> head;
+        struct node* prev = NULL;
+        size_t shared_flag = 0;
+        size_t count_shared = 0;
+        size_t sum = 0;
+        size_t copied = 0;
+
+        while(sum <= pos){
+            if(sum + (cur->data_size) >= pos){
+                break;
+            }
+            else{
+                sum += (cur->data_size);
+                if(prev != NULL || shared_flag == 1){
+                    sum++;
+                }
+                if(shared_flag == 1){
+                    if(count_shared >= prev->num_shared){
+                        prev = prev;
+                        cur = prev->next;
+                        shared_flag = 0;
+                        count_shared = 0;
+                    }
+                    else if (count_shared < prev->num_shared){
+                        prev = prev;
+                        cur = cur->next;
+                        count_shared++;
+                    }
+                }
+                else if((cur->shared) != NULL){
+                    prev = cur;
+                    cur = cur->shared;
+                    shared_flag = 1;
+                    count_shared = 1;
+                }
+                else if(cur->shared == NULL){
+                    prev = cur;
+                    cur = cur->next;
+                }
+            }
+        }
+
+        // if(len < ((cur->data_size) + 1) - (pos - sum)){
+        //     int16_t *data = cur->audio_data;
+        //     for(int i = 0; i < len; i++){
+        //         *(data + (pos - sum) + i) = *(src + i);
+        //     }
+        // }
+
+        for (size_t i = (pos - sum); i < cur->data_size && copied < len; i++) {
+            (cur->audio_data)[i] = src[copied++];
+        }
+
+        // else{
+            // int16_t *data = cur->audio_data;
+            // for(int i = pos - sum; i < cur->data_size; i++){
+            //     dest[copied++]= *(data + (pos - sum) + i);
+            // }
+
+        while(copied < len){
+            if (shared_flag == 1) {
+                if (count_shared >= prev->num_shared){
+                    prev = prev;
+                    cur = prev->next;
+                    shared_flag = 0;
+                    count_shared = 0;
+                } 
+                else{
+                    prev = prev;
+                    cur = cur->next;
+                    count_shared++;
+                }
+            } 
+            else if (cur->shared != NULL){
+                prev = cur;
+                cur = cur->shared;
+                shared_flag = 1;
+                count_shared = 1;
+            } 
+            else{
+                prev = cur;
+                cur = cur->next;
+            }
+
+            if(cur == NULL){
+                struct node* n = (struct node*)malloc(sizeof(struct node));
+                prev->next = n;
+                n->audio_data = malloc(sizeof(int16_t) * n->data_size);
+                n->data_size = len - copied;
+                for(int i = 0; i < n->data_size; i++){
+                    (n->audio_data)[i] = src[copied++];
+                }
+                (track->num_nodes)++;
+                n->next = NULL;
+                n->shared = NULL;
+                n->parent = 'n';
+                n->child = 'n';
+                break;
+            }
+    
+            int16_t* data = cur->audio_data;
+            for (size_t i = 0; i < cur->data_size && copied < len; i++) {
+                data[i] = src[copied++];
+            }
+        }
+        // }
+    }
 
 }
 
 // Delete a range of elements from the track
 bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
+
+    struct node* cur = track->head;
+    struct node* prev = NULL;
+    size_t shared_flag = 0;
+    size_t count_shared = 0;
+    size_t sum = 0;
+    size_t deleted = 0;
+
+    while (cur){
+        if (sum + cur->data_size > pos) break;
+
+        if(prev != NULL || shared_flag == 1){
+            sum++;
+        }
+        sum += cur->data_size;
+
+        if (shared_flag == 1 && count_shared >= prev->num_shared){
+            cur = prev->next;
+            shared_flag = 0;
+            count_shared = 0;
+        } 
+        else if (shared_flag == 1){
+            cur = cur->next;
+            count_shared++;
+        } 
+        else if (cur->shared != NULL){
+            prev = cur;
+            cur = cur->shared;
+            shared_flag = 1;
+            count_shared = 1;
+        } 
+        else{
+            prev = cur;
+            cur = cur->next;
+        }
+    }
+
     return true;
 }
 
