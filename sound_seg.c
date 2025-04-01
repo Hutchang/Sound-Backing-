@@ -317,6 +317,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
         for (size_t i = (pos - sum); i < cur->data_size && copied < len; i++) {
             (cur->audio_data)[i] = src[copied++];
         }
+        
 
         // else{
             // int16_t *data = cur->audio_data;
@@ -414,44 +415,92 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
         }
     }
 
-    size_t offset = pos - sum;
+    int offset = pos - sum;
 
-    
-    while (cur && deleted < len) {
-        size_t to_delete = cur->data_size - offset;
-        if (to_delete > len - deleted) {
-            to_delete = len - deleted;
+    if(len < cur->data_size - offset){
+        // will need to be changed with tr_insert restrictions
+        for(int i = offset; i + len < cur->data_size; i++){
+            cur->audio_data[i] = cur->audio_data[len+i];
         }
+        cur->data_size -= len;
+        cur->audio_data = realloc(cur->audio_data, sizeof(int16_t)*(cur->data_size + 1));
+    }
 
-        for (size_t i = offset + to_delete; i < cur->data_size; i++) {
-            cur->audio_data[i - to_delete] = cur->audio_data[i];
-        }
+    else{
+        int freed_flag = 0;
+        cur->audio_data = realloc(cur->audio_data, sizeof(int16_t)*(offset + 1));
+        deleted += cur->data_size - offset;
+        cur->data_size = offset;
 
-        cur->data_size -= to_delete;
-        deleted += to_delete;
-        offset = 0;
-
-        
-        if (cur->data_size == 0) {
-            struct node* next = cur->next;
-
-            if (prev) prev->next = next;
-            if (next) next->prev = prev;
-
-            if (cur == track->head) {
-                track->head = next;
+        while(deleted < len){
+            if (shared_flag == 1 && count_shared >= prev->num_shared){
+                if(freed_flag == 1){
+                    free(cur);
+                    freed_flag = 0;
+                }
+                cur = prev->next;
+                shared_flag = 0;
+                count_shared = 0;
+            } 
+            else if (shared_flag == 1){
+                struct node* next = cur->next;
+                if(freed_flag == 1){
+                    free(cur->audio_data);
+                    free(cur);
+                    freed_flag = 0;
+                }
+                cur = next;
+                count_shared++;
+            } 
+            else if (cur->shared != NULL){
+                struct node* next = cur->shared;
+                if(freed_flag == 1){
+                    free(cur->audio_data);
+                    free(cur);
+                    freed_flag = 0;
+                }
+                else{
+                    prev = cur; 
+                }
+                cur = next;
+                shared_flag = 1;
+                count_shared = 1;
+            } 
+            else{
+                struct node* next = cur->next;
+                if(freed_flag == 1){
+                    free(cur->audio_data);
+                    free(cur);
+                    freed_flag = 0;
+                }
+                else{
+                    prev = cur;
+                }
+                cur = next;
             }
 
-            free(cur->audio_data);
-            free(cur);
-            track->num_nodes--;
-
-            cur = next;
-        } else {
-            prev = cur;
-            cur = cur->next;
+            if(len - deleted > cur->data_size){
+                prev->next = cur->next;
+                deleted += cur->data_size;
+                track->num_nodes--;
+                freed_flag = 1;
+            }
+            else{
+                for(int i = 0; i < cur->data_size - (len - deleted); i++){
+                    cur->audio_data[i] = cur->audio_data[i + len - deleted];
+                }
+                cur->data_size -= (len - deleted);
+                cur->audio_data = realloc(cur->audio_data, sizeof(int16_t)*(cur->data_size + 1));
+                break;
+            }
         }
     }
+
+
+    
+
+    
+
 
 
     return true;
