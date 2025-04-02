@@ -574,11 +574,11 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
 
     
-    if (!target_flattened || !ad_flattened || ad_total == 0 || ad_total > target_total) {
-        free(target_flattened);
-        free(ad_flattened);
-        return strdup("");
-    }
+    // if (!target_flattened || !ad_flattened || ad_total == 0 || ad_total > target_total) {
+    //     free(target_flattened);
+    //     free(ad_flattened);
+    //     return strdup("");
+    // }
 
     char* result = malloc(1);
     
@@ -624,8 +624,6 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
     free(target_flattened);
     free(ad_flattened);
-
-    printf("%s", result);
 
     return result;
 }
