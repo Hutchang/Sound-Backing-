@@ -625,7 +625,9 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
     free(target_flattened);
     free(ad_flattened);
 
-
+    if(length = 0){
+        return NULL;
+    }
     return result;
 }
 
