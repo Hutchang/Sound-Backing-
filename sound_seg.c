@@ -588,7 +588,6 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
         return strdup("");
     }
 
-    result[0] = '\0'; // start as empty
     size_t capacity = 1;
     size_t length = 0;
     size_t i = 0;
@@ -627,9 +626,6 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
     printf("%s", result);
 
-    if(length != 0){
-        return NULL;
-    }
     return result;
 }
 
