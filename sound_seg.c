@@ -17,10 +17,10 @@ struct sound_seg {
 struct node {
     struct node* next;
     struct node* shared;
+    struct node* child;
     short num_shared;
+    short num_child;
     int16_t* audio_data;
-    char parent;
-    char child;
     size_t data_size;
 
 };
@@ -100,10 +100,10 @@ struct sound_seg* tr_init() {
 
     n -> next = NULL;
     n -> shared = NULL;
+    n -> child = NULL;
     n -> num_shared = 0;
+    n -> num_child = 0;
     n -> data_size = 0;
-    n -> parent = 'n';
-    n -> child = 'n';
 
     track -> head = n;
     track -> num_nodes = 1;
@@ -198,22 +198,10 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
             }
         }
 
-        // if(len < ((cur->data_size) + 1) - (pos - sum)){
-        //     int16_t *data = cur->audio_data;
-        //     for(int i = 0; i < len; i++){
-        //         *(dest + i) = *(data + (pos - sum) + i);
-        //     }
-        // }
 
         for (size_t i = (pos - sum); i < cur->data_size && copied < len; i++) {
             dest[copied++] = cur->audio_data[i];
         }
-
-        // else{
-            // int16_t *data = cur->audio_data;
-            // for(int i = pos - sum; i < cur->data_size; i++){
-            //     dest[copied++]= *(data + (pos - sum) + i);
-            // }
 
             while(copied < len){
                 if (shared_flag == 1) {
@@ -306,24 +294,10 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 }
             }
         }
-
-        // if(len < ((cur->data_size) + 1) - (pos - sum)){
-        //     int16_t *data = cur->audio_data;
-        //     for(int i = 0; i < len; i++){
-        //         *(data + (pos - sum) + i) = *(src + i);
-        //     }
-        // }
-
         for (size_t i = (pos - sum); i < cur->data_size && copied < len; i++) {
             (cur->audio_data)[i] = src[copied++];
         }
         
-
-        // else{
-            // int16_t *data = cur->audio_data;
-            // for(int i = pos - sum; i < cur->data_size; i++){
-            //     dest[copied++]= *(data + (pos - sum) + i);
-            // }
 
         while(copied < len){
             if (shared_flag == 1) {
@@ -361,8 +335,8 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 (track->num_nodes)++;
                 n->next = NULL;
                 n->shared = NULL;
-                n->parent = 'n';
-                n->child = 'n';
+                n->child = NULL;
+                n->num_child = 0;
                 break;
             }
     
@@ -371,7 +345,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 data[i] = src[copied++];
             }
         }
-        // }
+    
     }
 
 }
@@ -508,7 +482,151 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
 
 // Returns a string containing <start>,<end> ad pairs in target
 char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
-    return NULL;
+
+    size_t target_total = 0;
+    struct node* cur = target->head;
+
+    while (cur) {
+        if (cur->shared && cur->num_shared > 0) {
+            struct node* shared_cur = cur->shared;
+            for (size_t i = 0; i < cur->num_shared && shared_cur; i++) {
+                target_total += shared_cur->data_size;
+                target_total++;
+                shared_cur = shared_cur->next;
+            }
+        }
+
+        target_total += cur->data_size;
+        target_total++;
+        cur = cur->next;
+    }
+    target_total--;
+
+    int16_t* target_flattened = malloc(sizeof(int16_t) * (target_total + 1));
+    if (!target_flattened) return NULL;
+
+    cur = target->head;
+    size_t copied = 0;
+
+    while (cur) {
+        if (cur->shared && cur->num_shared > 0) {
+            struct node* shared_cur = cur->shared;
+            for (size_t i = 0; i < cur->num_shared && shared_cur; i++) {
+                memcpy(target_flattened + copied, shared_cur->audio_data, sizeof(int16_t) * (shared_cur->data_size + 1));
+                copied += shared_cur->data_size;
+                copied++;
+                shared_cur = shared_cur->next;
+            }
+        }
+
+        memcpy(target_flattened + copied, cur->audio_data, sizeof(int16_t) * (cur->data_size + 1));
+        copied += cur->data_size; 
+        if(cur != target->head){
+            copied++;
+        }
+        cur = cur->next;
+    }
+
+
+    size_t ad_total = 0;
+    cur = target->head;
+
+    while (cur) {
+        if (cur->shared && cur->num_shared > 0) {
+            struct node* shared_cur = cur->shared;
+            for (size_t i = 0; i < cur->num_shared && shared_cur; i++) {
+                ad_total += shared_cur->data_size;
+                ad_total++;
+                shared_cur = shared_cur->next;
+            }
+        }
+
+        ad_total += cur->data_size;
+        ad_total++;
+        cur = cur->next;
+    }
+    ad_total--;
+
+    int16_t* ad_flattened = malloc(sizeof(int16_t) * (ad_total + 1));
+    if (!ad_flattened) return NULL;
+
+    cur = target->head;
+    copied = 0;
+
+    while (cur) {
+        if (cur->shared && cur->num_shared > 0) {
+            struct node* shared_cur = cur->shared;
+            for (size_t i = 0; i < cur->num_shared && shared_cur; i++) {
+                memcpy(ad_flattened + copied, shared_cur->audio_data, sizeof(int16_t) * (shared_cur->data_size + 1));
+                copied += shared_cur->data_size;
+                copied++;
+                shared_cur = shared_cur->next;
+            }
+        }
+
+        memcpy(ad_flattened + copied, cur->audio_data, sizeof(int16_t) * (cur->data_size + 1));
+        copied += cur->data_size; 
+        if(cur != target->head){
+            copied++;
+        }
+        cur = cur->next;
+    }
+
+
+    
+    if (!target_flattened || !ad_flattened || ad_total == 0 || ad_total > target_total) {
+        free(target_flattened);
+        free(ad_flattened);
+        return strdup("");
+    }
+
+    char* result = malloc(1);
+    
+    if (!result) {
+        free(target_flattened);
+        free(ad_flattened);
+        return strdup("");
+    }
+
+    result[0] = '\0'; // start as empty
+    size_t capacity = 1;
+    size_t length = 0;
+    size_t i = 0;
+    int first = 1;
+
+    while (i + ad_total <= target_total) {
+        if (memcmp(&target_flattened[i], ad_flattened, sizeof(int16_t) * (ad_total + 1)) == 0) {
+            char line[32];
+            int added = snprintf(line, sizeof(line), "%zu,%zu", i, i + ad_total);
+            if (!first){
+                strcat(result, "\n");
+            }
+            if (length + added + 1 > capacity) {
+                capacity = (capacity + added + 1);
+                char* new_result = realloc(result, capacity);
+                if (!new_result) {
+                    free(result);
+                    free(target_flattened);
+                    free(ad_flattened);
+                    return NULL;
+                }
+                result = new_result;
+            }
+
+            strcat(result + length, line);
+            length += added;
+            i += ad_total;
+            first = 0; 
+        } else {
+            i++;
+        }
+    }
+
+    free(target_flattened);
+    free(ad_flattened);
+
+
+    return result;
 }
 
 // Insert a portion of src_track into dest_track at position destpos
