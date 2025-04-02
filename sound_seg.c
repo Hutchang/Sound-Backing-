@@ -597,12 +597,9 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
     while (i + ad_total <= target_total) {
         if (memcmp(&target_flattened[i], ad_flattened, sizeof(int16_t) * (ad_total + 1)) == 0) {
             char line[32];
-            int added = snprintf(line, sizeof(line), "%zu,%zu", i, i + ad_total);
-            if (!first){
-                strcat(result, "\n");
-            }
+            int added = snprintf(line, sizeof(line), "%zu,%zu\n", i, i + ad_total);
             if (length + added + 1 > capacity) {
-                capacity = (capacity + added + 1);
+                capacity = (capacity + added + 5);
                 char* new_result = realloc(result, capacity);
                 if (!new_result) {
                     free(result);
@@ -613,10 +610,10 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
                 result = new_result;
             }
 
-            strcat(result + length, line);
+            strcat(result + length, line, added);
             length += added;
+            result[length] = '\0';
             i += ad_total;
-            first = 0; 
         } else {
             i++;
         }
