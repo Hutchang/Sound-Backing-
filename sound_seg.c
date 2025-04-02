@@ -627,7 +627,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
     printf("%s", result);
 
-    if(length = 0){
+    if(length != 0){
         return NULL;
     }
     return result;
