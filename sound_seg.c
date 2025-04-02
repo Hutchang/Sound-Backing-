@@ -610,7 +610,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
                 result = new_result;
             }
 
-            strcat(result + length, line, added);
+            memcpy(result + length, line, added);
             length += added;
             result[length] = '\0';
             i += ad_total;
