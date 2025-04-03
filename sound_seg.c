@@ -144,7 +144,7 @@ size_t tr_length(struct sound_seg* seg) {
             }
         }
         counter += cur->data_size;
-        if(cur->data_size != 0) counter++; //come back to check this
+        counter++; //come back to check this
         
         cur = cur->next;
     }
