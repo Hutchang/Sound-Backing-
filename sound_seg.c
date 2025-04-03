@@ -510,7 +510,6 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
     result[0] = '\0';
     size_t capacity = 1;
     size_t length = 0;
-    size_t first = 0;
 
     for (size_t i = 0; i + ad_len + 1 <= target_len; ) {
         double cross_cor = 0;
@@ -522,7 +521,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
         if (similarity >= 0.95) {
             char line[32];
-            int line_len = snprintf(line, sizeof(line), "%s%zu,%zu", first ? "" : "\n", i, i + ad_len);
+            int line_len = snprintf(line, sizeof(line), "%zu,%zu\n", i, i + ad_len);
 
             if (length + line_len + 1 > capacity) {
                 capacity = (capacity + line_len + 1) * 2;
@@ -540,7 +539,6 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
             length += line_len;
             result[length] = '\0';
             i += ad_len;
-            first = 1;
         } else {
             i++;
         }
@@ -549,6 +547,9 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
     free(target_data);
     free(ad_data);
 
+    if(length > 0){
+        result[length - 1] = '\0';
+    }
     return result;
 
 }
