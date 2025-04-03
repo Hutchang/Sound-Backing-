@@ -510,6 +510,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
     result[0] = '\0';
     size_t capacity = 1;
     size_t length = 0;
+    size_t first = 0;
 
     for (size_t i = 0; i + ad_len + 1 <= target_len; ) {
         double cross_cor = 0;
@@ -539,6 +540,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
             length += line_len;
             result[length] = '\0';
             i += ad_len;
+            first = 1;
         } else {
             i++;
         }
