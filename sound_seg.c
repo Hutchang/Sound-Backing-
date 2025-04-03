@@ -521,7 +521,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
         if (similarity >= 0.95) {
             char line[32];
-            int line_len = snprintf(line, sizeof(line), "%zu,%zu\n", i, i + ad_len);
+            int line_len = snprintf(line, sizeof(line), "%zu,%zu\n", i, i + ad_len - 1);
 
             if (length + line_len + 1 > capacity) {
                 capacity = (capacity + line_len + 1) * 2;
