@@ -317,8 +317,8 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
             if(cur == NULL){
                 struct node* n = (struct node*)malloc(sizeof(struct node));
                 prev->next = n;
-                n->audio_data = malloc(sizeof(int16_t) * n->data_size);
                 n->data_size = len - copied - 1;
+                n->audio_data = malloc(sizeof(int16_t) * (n->data_size + 1));
                 for(int i = 0; i < n->data_size + 1; i++){
                     (n->audio_data)[i] = src[copied++];
                 }
