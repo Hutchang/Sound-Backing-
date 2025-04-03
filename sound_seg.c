@@ -287,44 +287,17 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
         }
     }
     else{
-        struct node* cur = track -> head;
+        struct node* cur = NULL;
         struct node* prev = NULL;
         size_t shared_flag = 0;
         size_t sum = 0;
         size_t copied = 0;
+        size_t offset = 0;
 
-        while(sum <= pos){
-            if(sum + (cur->data_size) >= pos){
-                break;
-            }
-            else{
-                sum += (cur->data_size);
-                if(prev != NULL || shared_flag == 1){
-                    sum++;
-                }
-                if(shared_flag == 1){
-                    if(!cur->next_shared){
-                        prev = prev;
-                        cur = prev->next;
-                        shared_flag = 0;
-                    }
-                    else if (cur->next_shared){
-                        prev = prev;
-                        cur = cur->next_shared;
-                    }
-                }
-                else if((cur->shared) != NULL){
-                    prev = cur;
-                    cur = cur->shared;
-                    shared_flag = 1;
-                }
-                else if(cur->shared == NULL){
-                    prev = cur;
-                    cur = cur->next;
-                }
-            }
-        }
-        for (size_t i = (pos - sum); i < (cur->data_size + 1) && copied < len; i++) {
+        identify_node(track, pos, &cur, &prev, &shared_flag, &offset);
+
+        
+        for (size_t i = offset; i < (cur->data_size + 1) && copied < len; i++) {
             (cur->audio_data)[i] = src[copied++];
         }
         
