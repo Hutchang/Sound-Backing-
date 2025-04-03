@@ -153,6 +153,42 @@ size_t tr_length(struct sound_seg* seg) {
 
 }
 
+void identify_node(struct sound_seg* track, size_t target, 
+    struct node** n, struct node** prev, 
+    size_t* shared_flag, size_t* offset){
+*n = track->head;
+*prev = NULL;
+size_t sum = 0;
+while (*n){
+if (sum + (*n)->data_size > target) break;
+    
+if(*prev != NULL || *shared_flag == 1){
+sum++;
+}
+sum += (*n)->data_size;
+    
+if (*shared_flag == 1 && !(*n)->next_shared){
+(*n) = (*prev)->next;
+*shared_flag = 0;
+} 
+else if (*shared_flag == 1){
+(*n) = (*n)->next_shared;
+} 
+else if ((*n)->shared != NULL){
+*prev = *n;
+*n = (*n)->shared;
+*shared_flag = 1;
+} 
+else{
+*prev = *n;
+*n = (*n)->next;
+}
+}
+
+*offset = target - sum;
+
+}
+
 // Read len elements from position pos into dest
 void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
     if(track->num_nodes == 1){
@@ -347,39 +383,13 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
 // Delete a range of elements from the track
 bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
 
-    struct node* cur = track->head;
+    struct node* cur = NULL;
     struct node* prev = NULL;
     size_t shared_flag = 0;
-    size_t sum = 0;
     size_t deleted = 0;
+    size_t offset = 0;
 
-    while (cur){
-        if (sum + cur->data_size > pos) break;
-
-        if(prev != NULL || shared_flag == 1){
-            sum++;
-        }
-        sum += cur->data_size;
-
-        if (shared_flag == 1 && !cur->next_shared){
-            cur = prev->next;
-            shared_flag = 0;
-        } 
-        else if (shared_flag == 1){
-            cur = cur->next_shared;
-        } 
-        else if (cur->shared != NULL){
-            prev = cur;
-            cur = cur->shared;
-            shared_flag = 1;
-        } 
-        else{
-            prev = cur;
-            cur = cur->next;
-        }
-    }
-
-    int offset = pos - sum;
+    identify_node(track, pos, &cur, &prev, &shared_flag, &offset);
 
     // need to check if any nodes in the section are parents
 
@@ -554,9 +564,12 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
 }
 
+
 // Insert a portion of src_track into dest_track at position destpos
 void tr_insert(struct sound_seg* src_track,
             struct sound_seg* dest_track,
             size_t destpos, size_t srcpos, size_t len) {
-    return;
+
+
+    
 }
