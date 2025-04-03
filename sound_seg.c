@@ -544,14 +544,10 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
         }
     }
 
-
-
-
-
-
-
     free(target_data);
     free(ad_data);
+
+    return result;
 
 }
 
