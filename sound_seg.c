@@ -238,18 +238,18 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
 
 // Write len elements from src into position pos
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
-    if(track->num_nodes == 1){
-        if(pos + len > (track->head)->data_size && len > 0){
-            (track-> head)->data_size = pos + len;
-            (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
-        }
-        if(len > 0){
-            for(size_t i = 0; i < len; i++){
-                *(((track->head)->audio_data) + pos + i) = *(src + i);
-            }
-        }
-    }
-    else{
+    // if(track->num_nodes == 1){
+    //     if(pos + len > (track->head)->data_size && len > 0){
+    //         (track-> head)->data_size = pos + len;
+    //         (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
+    //     }
+    //     if(len > 0){
+    //         for(size_t i = 0; i < len; i++){
+    //             *(((track->head)->audio_data) + pos + i) = *(src + i);
+    //         }
+    //     }
+    // }
+    if(1){
         struct node* cur = track -> head;
         struct node* prev = NULL;
         size_t shared_flag = 0;
