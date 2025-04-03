@@ -488,6 +488,71 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
 // Returns a string containing <start>,<end> ad pairs in target
 char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
+    size_t target_len = tr_length(target);
+    size_t ad_len = tr_length(ad);
+
+    if (ad_len == 0 || ad_len > target_len) return strdup("");
+
+    int16_t* target_data = malloc(sizeof(int16_t) * (target_len + 1));
+    int16_t* ad_data = malloc(sizeof(int16_t) * (ad_len + 1));
+
+    if (!target_data || !ad_data) return strdup("");
+
+    tr_read(target, target_data, 0, target_len);
+    tr_read(ad, ad_data, 0, ad_len);
+
+    double zero_lag = 0;
+    for (size_t i = 0; i < ad_len; i++) {
+        zero_lag += (double)ad_data[i] * (double)ad_data[i];
+    }
+
+    char* result = malloc(1);
+    result[0] = '\0';
+    size_t capacity = 1;
+    size_t length = 0;
+
+    for (size_t i = 0; i + ad_len + 1 <= target_len; ) {
+        double cross_cor = 0;
+        for (size_t j = 0; j < ad_len; j++) {
+            cross_cor += (double)target_data[i + j] * (double)ad_data[j];
+        }
+
+        double similarity = cross_cor / zero_lag;
+
+        if (similarity >= 0.95) {
+            char line[32];
+            int line_len = snprintf(line, sizeof(line), "%zu,%zu\n", i, i + ad_len);
+
+            if (length + line_len + 1 > capacity) {
+                capacity = (capacity + line_len + 1) * 2;
+                char* new_result = realloc(result, capacity);
+                if (!new_result) {
+                    free(result);
+                    free(target_data);
+                    free(ad_data);
+                    return strdup("");
+                }
+                result = new_result;
+            }
+
+            memcpy(result + length, line, line_len);
+            length += line_len;
+            result[length] = '\0';
+            i += ad_len;
+        } else {
+            i++;
+        }
+    }
+
+
+
+
+
+
+
+    free(target_data);
+    free(ad_data);
+
 }
 
 // Insert a portion of src_track into dest_track at position destpos
