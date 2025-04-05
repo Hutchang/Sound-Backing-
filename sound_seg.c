@@ -160,7 +160,8 @@ void identify_node(struct sound_seg* track, size_t target,
     *prev = NULL;
     size_t sum = 0;
     while (*n){
-        if (sum + (*n)->data_size > target) break;
+        if (sum + (*n)->data_size >= target) break;
+
             
         if(*prev != NULL || *shared_flag == 1){
             sum++;
