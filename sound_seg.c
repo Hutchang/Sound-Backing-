@@ -206,6 +206,7 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
         size_t offset = 0;
 
         identify_node(track, pos, &cur, &prev, &shared_flag, &offset);
+        if (!cur || cur->data_size == 0) return;
 
 
         for (size_t i = offset; i < (cur->data_size + 1) && copied < len; i++) {
