@@ -161,7 +161,6 @@ void identify_node(struct sound_seg* track, size_t target,
     size_t sum = 0;
     while (*n){
         if (sum + (*n)->data_size >= target) break;
-
             
         if(*prev != NULL || *shared_flag == 1){
             sum++;
@@ -325,6 +324,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
                     *((prev->audio_data)+ i) = src[copied++];
                 }
+                break;
             }
     
             int16_t* data = cur->audio_data;
