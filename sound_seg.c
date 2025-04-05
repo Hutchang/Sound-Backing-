@@ -197,7 +197,7 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
     //         *(dest + i) = *(data + i + pos);
     //     } 
     // }
-    else if(track->num_nodes >= 1){
+    if(track->num_nodes >= 1){
         struct node* cur = NULL;
         struct node* prev = NULL;
         size_t shared_flag = 0;
