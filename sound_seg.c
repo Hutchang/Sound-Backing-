@@ -318,7 +318,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
 
             else if(cur == NULL && prev->shared == NULL){
                 size_t old_size = prev->data_size;
-                prev->data_size = pos + len;
+                prev->data_size += len - copied - 1;
                 prev->audio_data = realloc(prev->audio_data, sizeof(int16_t)*(prev->data_size + 1));
                 cur = prev;
                 // for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
