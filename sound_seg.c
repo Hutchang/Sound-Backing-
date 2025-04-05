@@ -160,29 +160,29 @@ void identify_node(struct sound_seg* track, size_t target,
     *prev = NULL;
     size_t sum = 0;
     while (*n){
-    if (sum + (*n)->data_size > target) break;
-        
-    if(*prev != NULL || *shared_flag == 1){
-    sum++;
-    }
-    sum += (*n)->data_size;
-        
-    if (*shared_flag == 1 && !(*n)->next_shared){
-    (*n) = (*prev)->next;
-    *shared_flag = 0;
-    } 
-    else if (*shared_flag == 1){
-    (*n) = (*n)->next_shared;
-    } 
-    else if ((*n)->shared != NULL){
-    *prev = *n;
-    *n = (*n)->shared;
-    *shared_flag = 1;
-    } 
-    else{
-    *prev = *n;
-    *n = (*n)->next;
-    }
+        if (sum + (*n)->data_size > target) break;
+            
+        if(*prev != NULL || *shared_flag == 1){
+            sum++;
+        }
+        sum += (*n)->data_size;
+            
+        if (*shared_flag == 1 && !(*n)->next_shared){
+            *n = (*prev) ? (*prev)->next : NULL;
+            *shared_flag = 0;
+        } 
+        else if (*shared_flag == 1){
+            (*n) = (*n)->next_shared;
+        } 
+        else if ((*n)->shared != NULL){
+            *prev = *n;
+            *n = (*n)->shared;
+            *shared_flag = 1;
+        } 
+        else{
+            *prev = *n;
+            *n = (*n)->next;
+        }
     }
 
     *offset = target - sum;
@@ -259,7 +259,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
     //     }
     // }
     if(track->num_nodes >= 1){
-        struct node* cur = NULL;
+        struct node* cur = track->head;
         struct node* prev = NULL;
         size_t shared_flag = 0;
         size_t sum = 0;
@@ -322,7 +322,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 prev->audio_data = realloc(prev->audio_data, sizeof(int16_t)*(prev->data_size + 1));
 
                 for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
-                    *((prev->audio_data)+ i) = *(src + i);
+                    *((prev->audio_data)+ i) = src[copied++];
                 }
             }
     
