@@ -154,38 +154,38 @@ size_t tr_length(struct sound_seg* seg) {
 }
 
 void identify_node(struct sound_seg* track, size_t target, 
-    struct node** n, struct node** prev, 
-    size_t* shared_flag, size_t* offset){
-*n = track->head;
-*prev = NULL;
-size_t sum = 0;
-while (*n){
-if (sum + (*n)->data_size > target) break;
-    
-if(*prev != NULL || *shared_flag == 1){
-sum++;
-}
-sum += (*n)->data_size;
-    
-if (*shared_flag == 1 && !(*n)->next_shared){
-(*n) = (*prev)->next;
-*shared_flag = 0;
-} 
-else if (*shared_flag == 1){
-(*n) = (*n)->next_shared;
-} 
-else if ((*n)->shared != NULL){
-*prev = *n;
-*n = (*n)->shared;
-*shared_flag = 1;
-} 
-else{
-*prev = *n;
-*n = (*n)->next;
-}
-}
+                struct node** n, struct node** prev, 
+                size_t* shared_flag, size_t* offset){
+    *n = track->head;
+    *prev = NULL;
+    size_t sum = 0;
+    while (*n){
+    if (sum + (*n)->data_size > target) break;
+        
+    if(*prev != NULL || *shared_flag == 1){
+    sum++;
+    }
+    sum += (*n)->data_size;
+        
+    if (*shared_flag == 1 && !(*n)->next_shared){
+    (*n) = (*prev)->next;
+    *shared_flag = 0;
+    } 
+    else if (*shared_flag == 1){
+    (*n) = (*n)->next_shared;
+    } 
+    else if ((*n)->shared != NULL){
+    *prev = *n;
+    *n = (*n)->shared;
+    *shared_flag = 1;
+    } 
+    else{
+    *prev = *n;
+    *n = (*n)->next;
+    }
+    }
 
-*offset = target - sum;
+    *offset = target - sum;
 
 }
 
@@ -295,7 +295,7 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 cur = cur->next;
             }
 
-            if(cur == NULL){
+            if(cur == NULL && prev->shared != NULL){
                 struct node* n = (struct node*)malloc(sizeof(struct node));
                 prev->next = n;
                 n->data_size = len - copied - 1;
@@ -312,6 +312,16 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
                 n->child = NULL;
                 n->num_child = 0;
                 break;
+            }
+
+            if(cur == NULL && prev->shared == NULL){
+                size_t old_size = prev->data_size;
+                prev->data_size = pos + len;
+                prev->audio_data = realloc(prev->audio_data, sizeof(int16_t)*(prev->data_size + 1));
+
+                for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
+                    *((prev->audio_data)+ i) = *(src + i);
+                }
             }
     
             int16_t* data = cur->audio_data;
@@ -511,6 +521,57 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 void tr_insert(struct sound_seg* src_track,
             struct sound_seg* dest_track,
             size_t destpos, size_t srcpos, size_t len) {
+
+    struct node* dest_split = NULL;
+    struct node* dest_prev = NULL;
+    size_t dest_shared_flag = 0;
+    size_t dest_offset = 0;
+
+    identify_node(dest_track, destpos, &dest_split, &dest_prev, &dest_shared_flag, &dest_offset);
+
+    struct node* src_split = NULL;
+    struct node* src_prev = NULL;
+    size_t src_shared_flag = 0;
+    size_t src_offset = 0;
+
+    identify_node(src_track, srcpos, &src_split, &src_prev, &src_shared_flag, &src_offset);
+
+    // need to split src_track
+    // need to split dest_track at destpos 
+
+    /*
+    CASES FOR DEST_TRACK:
+    1. inserting into regular node
+    2. inserting into shared node
+
+    CASES FOR SRC_TRACK:
+    1. srcpos and srcpos + len are within the same node
+    2. srcpos and srcpos + len are between more than 1 regular node
+    3. srcpos and srcpos + len are within an already shared node
+    4. srcpos and srcpos + len are between more than 1 shared and/or non-shared nodes
+    
+
+    dest_track only has to be split in two
+
+    src_track is split into at least 3, middle segment could be multiple nodes end segements will be there own node
+
+    could make a will loop to collect all the nodes in the middle segment 
+
+    just a counter + a starting node  
+
+
+    KEEP MIDDLE SEGEMENT THE SAME
+    
+
+    will need to update start and end node
+
+
+    will need and EDGE CASE FOR INSERT = 0:
+                UNSURE
+
+
+    
+    */
 
 
     
