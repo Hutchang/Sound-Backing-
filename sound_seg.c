@@ -191,7 +191,7 @@ void identify_node(struct sound_seg* track, size_t target,
 
 // Read len elements from position pos into dest
 void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
-    if(track->num_nodes == 1){
+    if(track->num_nodes == 0){
         int16_t *data = (track -> head)->audio_data;
         for(size_t i = 0; i < len; i++){
             *(dest + i) = *(data + i + pos);
