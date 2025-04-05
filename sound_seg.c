@@ -268,9 +268,10 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
 
         identify_node(track, pos, &cur, &prev, &shared_flag, &offset);
 
-        
-        for (size_t i = offset; i < (cur->data_size + 1) && copied < len; i++) {
-            (cur->audio_data)[i] = src[copied++];
+        if(cur->data_size != 0){
+            for (size_t i = offset; i < (cur->data_size + 1) && copied < len; i++) {
+                (cur->audio_data)[i] = src[copied++];
+            }
         }
         
 
