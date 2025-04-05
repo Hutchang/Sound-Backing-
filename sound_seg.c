@@ -191,12 +191,12 @@ void identify_node(struct sound_seg* track, size_t target,
 
 // Read len elements from position pos into dest
 void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
-    if(track->num_nodes == 0){
-        int16_t *data = (track -> head)->audio_data;
-        for(size_t i = 0; i < len; i++){
-            *(dest + i) = *(data + i + pos);
-        } 
-    }
+    // if(track->num_nodes == 0){
+    //     int16_t *data = (track -> head)->audio_data;
+    //     for(size_t i = 0; i < len; i++){
+    //         *(dest + i) = *(data + i + pos);
+    //     } 
+    // }
     else if(track->num_nodes >= 1){
         struct node* cur = NULL;
         struct node* prev = NULL;
@@ -247,18 +247,18 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
 
 // Write len elements from src into position pos
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
-    if(track->num_nodes == 1){
-        if(pos + len > (track->head)->data_size && len > 0){
-            (track-> head)->data_size = pos + len;
-            (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
-        }
-        if(len > 0){
-            for(size_t i = 0; i < len; i++){
-                *(((track->head)->audio_data) + pos + i) = *(src + i);
-            }
-        }
-    }
-    else{
+    // if(track->num_nodes == 1){
+    //     if(pos + len > (track->head)->data_size && len > 0){
+    //         (track-> head)->data_size = pos + len;
+    //         (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
+    //     }
+    //     if(len > 0){
+    //         for(size_t i = 0; i < len; i++){
+    //             *(((track->head)->audio_data) + pos + i) = *(src + i);
+    //         }
+    //     }
+    // }
+    if(track->num_nodes >= 1){
         struct node* cur = NULL;
         struct node* prev = NULL;
         size_t shared_flag = 0;
