@@ -247,18 +247,18 @@ void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
 
 // Write len elements from src into position pos
 void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
-    // if(track->num_nodes == 1){
-    //     if(pos + len > (track->head)->data_size && len > 0){
-    //         (track-> head)->data_size = pos + len;
-    //         (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
-    //     }
-    //     if(len > 0){
-    //         for(size_t i = 0; i < len; i++){
-    //             *(((track->head)->audio_data) + pos + i) = *(src + i);
-    //         }
-    //     }
-    // }
-    if(track->num_nodes >= 1){
+    if(track->num_nodes == 1){
+        if(pos + len > (track->head)->data_size && len > 0){
+            (track-> head)->data_size = pos + len;
+            (track->head)->audio_data = realloc((track->head)->audio_data, sizeof(int16_t)*((track->head)->data_size + 1));
+        }
+        if(len > 0){
+            for(size_t i = 0; i < len; i++){
+                *(((track->head)->audio_data) + pos + i) = *(src + i);
+            }
+        }
+    }
+    else if(track->num_nodes > 1){
         struct node* cur = track->head;
         struct node* prev = NULL;
         size_t shared_flag = 0;
@@ -318,13 +318,13 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
 
             else if(cur == NULL && prev->shared == NULL){
                 size_t old_size = prev->data_size;
-                prev->data_size += len - copied;
+                prev->data_size = pos + len - copied;
                 prev->audio_data = realloc(prev->audio_data, sizeof(int16_t)*(prev->data_size + 1));
                 cur = prev;
-                // for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
-                //     *((prev->audio_data)+ i) = src[copied++];
-                // }
-                // break;
+                for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
+                    *((prev->audio_data)+ i) = src[copied++];
+                }
+                break;
             }
     
             int16_t* data = cur->audio_data;
