@@ -754,11 +754,20 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         end_left->prev = src_end->prev;
         end_right->prev = end_left;
 
+        if(src_end->prev){
+            end_left->prev->next = end_left;
+        }
+        
         if(src_split->prev){
             start_left->prev->next = start_left;
         }
         if(src_split == src_track->head){
             src_track->head = start_left;
+        }
+
+        if(src_end_prev == src_split){
+            start_right->next = end_left;
+            end_left->prev = start_right;
         }
 
         struct node* cur = start_right;
