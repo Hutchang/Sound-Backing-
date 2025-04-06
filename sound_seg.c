@@ -567,14 +567,14 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
     struct node* dest_left = init_node();
     struct node* dest_right = init_node();
 
-    dest_left->data_size = (dest_offset > 0) ? (dest_offset - 1) : 0;
-    dest_right->data_size = dest_split->data_size - dest_offset;
+    dest_left->data_size = (dest_offset > 0) ? (dest_offset - 2) : 0;
+    dest_right->data_size = dest_split->data_size - dest_offset + 1;
 
     dest_left->audio_data = realloc(dest_left->audio_data, sizeof(int16_t)*(dest_left->data_size + 1));
     dest_right->audio_data = realloc(dest_right->audio_data, sizeof(int16_t)*(dest_right->data_size + 1));
 
     memcpy(dest_left->audio_data, dest_split->audio_data, sizeof(int16_t) * (dest_left->data_size + 1));
-    memcpy(dest_right->audio_data, dest_split->audio_data + dest_offset, sizeof(int16_t) * (dest_right->data_size + 1));
+    memcpy(dest_right->audio_data, dest_split->audio_data + dest_offset - 1, sizeof(int16_t) * (dest_right->data_size + 1));
 
     dest_left->next = dest_right;
     dest_right->next = dest_split->next;
@@ -613,9 +613,9 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         struct node* middle = init_node();
         struct node* right = init_node();
 
-        size_t left_size = src_offset - 2;
+        size_t left_size = src_offset - 1;
         size_t middle_size = len - 1;
-        size_t right_size = src_split->data_size - (src_offset + len) + 1;
+        size_t right_size = src_split->data_size - (src_offset + len);
 
         left->data_size = left_size;
         left->audio_data = realloc(left->audio_data, sizeof(int16_t) * (left_size + 1));
@@ -623,11 +623,11 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
         middle->data_size = middle_size;
         middle->audio_data = realloc(middle->audio_data,sizeof(int16_t) * (middle_size + 1));
-        memcpy(middle->audio_data, src_split->audio_data + src_offset - 1, sizeof(int16_t) * (middle_size + 1));
+        memcpy(middle->audio_data, src_split->audio_data + src_offset, sizeof(int16_t) * (middle_size + 1));
 
         right->data_size = right_size;
         right->audio_data = realloc(right->audio_data, sizeof(int16_t) * (right_size + 1));
-        memcpy(right->audio_data, src_split->audio_data + src_offset + len -1, sizeof(int16_t) * (right_size + 1));
+        memcpy(right->audio_data, src_split->audio_data + src_offset + len, sizeof(int16_t) * (right_size + 1));
 
         left->next = middle;
         middle->next = right;
