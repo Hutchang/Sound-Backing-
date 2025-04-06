@@ -727,11 +727,16 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         struct node* cur = start_right;
         struct node* prev_share = NULL;
 
-        while(cur != end_right){
-            // may need to change to accomodate multiple shared parts
-            cur->prev_shared = prev_share;
-            cur->next_shared = cur->next;
-            prev_share = cur;
+        
+        while (true) {
+            if (cur == end_right) {
+                cur->next_shared = NULL;
+                break;
+            }
+            cur->prev_shared = prev_shared;
+            if (prev_shared) prev_shared->next_shared = cur;
+
+            prev_shared = cur;
             cur = cur->next;
         }
 
