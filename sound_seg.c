@@ -569,7 +569,7 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
             dest_prev->shared = dest_left;
         }
         else{
-            dest_left->prev_shared = src_split->prev_shared;
+            dest_left->prev_shared = dest_split->prev_shared;
         }
         dest_left->next_shared = dest_right;
         dest_right->next_shared = dest_split->next_shared;
