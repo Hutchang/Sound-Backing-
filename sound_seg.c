@@ -556,28 +556,6 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         dest_split->shared->child = dest_right;
     }
     
-
-    if(dest_shared_flag == 1){
-        if(dest_prev->shared == dest_split){
-            dest_prev->shared = dest_left;
-        }
-        else{
-            dest_left->prev_shared = dest_split->prev_shared;
-        }
-        dest_left->next_shared = dest_right;
-        dest_right->next_shared = dest_split->next_shared;
-
-        dest_left->prev_shared = dest_split->prev_shared;
-        dest_right->prev_shared = dest_left;
-
-        if(dest_left->prev_shared){
-            dest_left->prev_shared->next_shared = dest_left;
-        }
-        if(dest_right->next_shared){
-            dest_right->next_shared->prev_shared = dest_right;
-        }
-    }
-
     if(dest_track->head == dest_split){
         dest_track->head = dest_left;
     }
@@ -628,25 +606,6 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
             right->next->prev = right;
         }
 
-
-        if(src_shared_flag == 1){
-            //need to rework with overlap 
-            if(src_prev->shared == src_split){
-                src_prev->shared = left;
-            }
-            else{
-                left->prev_shared = src_split->prev_shared;
-            }
-
-            left->next_shared = middle;
-            middle->next_shared = right;
-            right->next_shared = src_split->next_shared;
-
-            left->prev_shared = src_split->prev_shared;
-            middle->prev_shared = left;
-            right->prev_shared = middle;
-
-        }
 
         left->child = dest_left;
         middle->child = dest_left;
