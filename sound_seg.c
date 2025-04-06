@@ -349,10 +349,6 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
     struct node* check = cur;
     struct node* prev_check = NULL;
 
-    if(final_node->child != NULL){
-        return false;
-    }
-
     while(check != final_node){
         if(check->child != NULL){
             return false;
@@ -375,6 +371,10 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
             prev_check = check;
             check = check->next;
         }
+    }
+
+    if(final_node->child != NULL){
+        return false;
     }
 
     // need to check if any nodes in the section are parents
