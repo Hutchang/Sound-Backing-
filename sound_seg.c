@@ -142,7 +142,6 @@ size_t tr_length(struct sound_seg* seg) {
      while(cur){
         if(cur->shared){
             struct node* cur_shared = cur->shared;
-            struct node* n = cur->shared;
             while(cur_shared){
                 counter += cur_shared->data_size;
                 counter++;
@@ -298,21 +297,15 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
             }
 
             if(cur == NULL && prev->shared != NULL){
-                struct node* n = (struct node*)malloc(sizeof(struct node));
+                struct node* n = init_node();
                 prev->next = n;
-                n->data_size = len - copied;
+                n->data_size = len - copied - 1;
                 n->audio_data = malloc(sizeof(int16_t) * (n->data_size + 1));
                 for(int i = 0; i < n->data_size + 1; i++){
                     (n->audio_data)[i] = src[copied++];
                 }
                 (track->num_nodes)++;
                 n->prev = prev;
-                n->next = NULL;
-                n->shared = NULL;
-                n->next_shared = NULL;
-                n->prev_shared = NULL;
-                n->child = NULL;
-                n->num_child = 0;
                 break;
             }
 
