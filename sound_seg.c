@@ -160,7 +160,10 @@ size_t tr_length(struct sound_seg* seg) {
         
         cur = cur->next;
     }
-    counter--;
+    if(counter > 0){
+       counter--; 
+    }
+    
     return counter;
 
 }
