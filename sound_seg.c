@@ -337,7 +337,45 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
     size_t deleted = 0;
     size_t offset = 0;
 
+    struct node* final_node = NULL;
+    struct node* second_last = NULL;
+    size_t final_share_flag = 0;
+    size_t ig_off = 0;
+
     identify_node(track, pos, &cur, &prev, &shared_flag, &offset);
+
+    identify_node(track, pos + len, &final_node, &second_last, &final_share_flag, &ig_off);
+
+    struct node* check = cur;
+    struct node* prev_check = NULL;
+
+    if(final_node->child != NULL){
+        return false;
+    }
+
+    while(check != final_node){
+        if(check->child != NULL){
+            return false;
+        }
+        if (shared_flag == 1) {
+            if (check->next_shared == NULL){
+                check = prev_check->next;
+                shared_flag = 0;
+            } 
+            else if (check->next_shared != NULL){
+                check = check->next_shared;
+            }
+        } 
+        else if (check->shared != NULL){
+            prev_check = check;
+            check = check->shared;
+            shared_flag = 1;
+        } 
+        else{
+            prev_check = check;
+            check = check->next;
+        }
+    }
 
     // need to check if any nodes in the section are parents
 
