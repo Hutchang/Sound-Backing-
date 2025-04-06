@@ -585,6 +585,11 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         dest_right->prev_shared = dest_left;
     }
 
+    if(dest_track->head == dest_split){
+        dest_track->head = dest_left;
+    }
+    dest_track->num_nodes++;
+
 
 
 
@@ -651,7 +656,10 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
         dest_left->shared = middle;
     
-
+        if(src_track->head == src_split){
+            src_track->head = left;
+        }
+        src_track->num_nodes += 2;
 
     }
     //splitting src track when srcpos to srcpos + len covers multiple nodes
