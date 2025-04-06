@@ -516,283 +516,199 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 // Insert a portion of src_track into dest_track at position destpos
 void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t destpos, size_t srcpos, size_t len) {
 
-    // struct node* dest_split = NULL;
-    // struct node* dest_prev = NULL;
-    // size_t dest_shared_flag = 0;
-    // size_t dest_offset = 0;
-
-    // identify_node(dest_track, destpos, &dest_split, &dest_prev, &dest_shared_flag, &dest_offset);
-    
-    
-    
-    // //splitting the dest_node
-    // struct node* dest_left = init_node();
-    // struct node* dest_right = init_node();
-
-    // dest_left->data_size = (dest_offset > 0) ? (dest_offset - 1) : 0;
-    // printf("%ld\n", dest_left->data_size);
-    // dest_right->data_size = dest_split->data_size - dest_offset;
-
-    // dest_left->audio_data = malloc(sizeof(int16_t)*(dest_left->data_size + 1));
-    // dest_right->audio_data = malloc(sizeof(int16_t)*(dest_right->data_size + 1));
-
-    // memcpy(dest_left->audio_data, dest_split->audio_data, sizeof(int16_t) * (dest_left->data_size + 1));
-    // memcpy(dest_right->audio_data, dest_split->audio_data + dest_offset, sizeof(int16_t) * (dest_right->data_size + 1));
-
-    // dest_left->next = dest_right;
-    // dest_right->next = dest_split->next;
-
-    // dest_left->prev = dest_split->prev;
-    // dest_right->prev = dest_left;
-
-    // if(dest_left->prev){
-    //     dest_left->prev->next = dest_left;
-    // }
-    // if(dest_right->next){
-    //     dest_right->next->prev = dest_right;
-    // }
-
-    // dest_right->shared = dest_split->shared;
-    // if(dest_split->shared){
-    //     dest_split->shared->child = dest_right;
-    // }
-    
-    // if(dest_track->head == dest_split){
-    //     dest_track->head = dest_left;
-    // }
-    // dest_track->num_nodes++;
-
-    // struct node* src_split = NULL;
-    // struct node* src_prev = NULL;
-    // size_t src_shared_flag = 0;
-    // size_t src_offset = 0;
-
-    // identify_node(src_track, srcpos, &src_split, &src_prev, &src_shared_flag, &src_offset);
-
-
-    // //splitting the src node
-    // if(src_offset + len <= src_split->data_size){
-    //     struct node* left = init_node();
-    //     struct node* middle = init_node();
-    //     struct node* right = init_node();
-
-    //     size_t left_size = src_offset - 1;
-    //     size_t middle_size = len - 1;
-    //     size_t right_size = src_split->data_size - (src_offset + len);
-
-    //     left->data_size = left_size;
-    //     left->audio_data = malloc(sizeof(int16_t) * (left_size + 1));
-    //     memcpy(left->audio_data, src_split->audio_data, sizeof(int16_t) * (left_size + 1));
-
-    //     middle->data_size = middle_size;
-    //     middle->audio_data = malloc(sizeof(int16_t) * (middle_size + 1));
-    //     memcpy(middle->audio_data, src_split->audio_data + src_offset, sizeof(int16_t) * (middle_size + 1));
-
-    //     right->data_size = right_size;
-    //     right->audio_data = malloc(sizeof(int16_t) * (right_size + 1));
-    //     memcpy(right->audio_data, src_split->audio_data + src_offset + len, sizeof(int16_t) * (right_size + 1));
-
-    //     left->next = middle;
-    //     middle->next = right;
-    //     right->next = src_split->next;
-
-    //     left->prev = src_split->prev;
-    //     middle->prev = left;
-    //     right->prev = middle;
-
-    //     if(left->prev){
-    //         left->prev->next = left;
-    //     }
-    //     if(right->next){
-    //         right->next->prev = right;
-    //     }
-
-
-    //     left->child = dest_left;
-    //     middle->child = dest_left;
-    //     right->child = dest_left;
-
-    //     dest_left->shared = middle;
-    
-    //     if(src_track->head == src_split){
-    //         src_track->head = left;
-    //     }
-    //     src_track->num_nodes += 2;
-
-    // }
-    // //splitting src track when srcpos to srcpos + len covers multiple nodes
-    // else{
-    //     struct node* src_end = NULL;
-    //     struct node* src_end_prev = NULL;
-    //     size_t src_end_shared_flag = 0;
-    //     size_t src_end_offset = 0;
-
-    //     identify_node(src_track, srcpos + len, &src_end, &src_end_prev, &src_end_shared_flag, &src_end_offset);
-
-
-    //     // struct node* src_split = NULL;
-    //     // struct node* src_prev = NULL;
-    //     // size_t src_shared_flag = 0;
-    //     // size_t src_offset = 0;
-
-    //     struct node* start_left = init_node();
-    //     struct node* start_right = init_node();
-    //     struct node* end_left = init_node();
-    //     struct node* end_right = init_node();
-
-    //     start_left->data_size = src_offset - 1;
-    //     start_right->data_size = src_split->data_size - src_offset;
-    //     end_left->data_size = src_end_offset - 1;
-    //     end_right->data_size = src_end->data_size - src_end_offset;
-
-    //     start_left->audio_data = malloc(sizeof(int16_t) * (start_left->data_size + 1));
-    //     memcpy(start_left->audio_data, src_split->audio_data, sizeof(int16_t) * (start_left->data_size + 1));
-
-    //     start_right->audio_data = malloc(sizeof(int16_t) * (start_right->data_size + 1));
-    //     memcpy(start_right->audio_data, src_split->audio_data + src_offset, sizeof(int16_t) * (start_right->data_size + 1));
-
-    //     end_left->audio_data = malloc(sizeof(int16_t) * (end_left->data_size + 1));
-    //     memcpy(end_left->audio_data, src_end->audio_data, sizeof(int16_t) * (end_left->data_size + 1));
-
-    //     end_right->audio_data = malloc(sizeof(int16_t) * (end_right->data_size + 1));
-    //     memcpy(end_right->audio_data, src_end->audio_data + src_end_offset, sizeof(int16_t) * (end_right->data_size + 1));
-
-    //     start_left->next = start_right;
-    //     start_right->next = src_split->next;
-
-    //     if(src_split->next){
-    //         src_split->next->prev = start_right;
-    //     }
-        
-
-    //     end_left->next = end_right;
-    //     end_right->next = src_end->next;
-
-    //     if(src_end->next){
-    //         end_right->next->prev = end_right;
-    //     }
-        
-    //     start_left->prev = src_split->prev;
-    //     start_right->prev = start_left;
-    //     end_left->prev = src_end->prev;
-    //     end_right->prev = end_left;
-
-    //     if(src_split->prev){
-    //         start_left->prev->next = start_left;
-    //     }
-    //     if(src_split == src_track->head){
-    //         src_track->head = start_left;
-    //     }
-
-    //     struct node* cur = start_right;
-    //     struct node* prev_share = NULL;
-
-        
-    //     while (true) {
-    //         if (cur == end_right) {
-    //             cur->next_shared = NULL;
-    //             break;
-    //         }
-    //         cur->prev_shared = prev_share;
-    //         if (prev_share) prev_share->next_shared = cur;
-
-    //         prev_share = cur;
-    //         cur = cur->next;
-    //     }
-
-    //     dest_left->shared = start_right;
-    //     dest_track->num_nodes+=3;
-
-    //     free(src_end->audio_data);
-    //     free(src_end);
-
-
-    // }
-
-    if (!src_track || !dest_track || len == 0)
-        return;
-
-    
-    struct node* src_node = src_track->head;
-    size_t src_offset = srcpos;
-
-    while (src_node && src_offset > src_node->data_size + 1) {
-        src_offset -= (src_node->data_size + 1);
-        src_node = src_node->next;
-    }
-
-    struct node* dest_node = dest_track->head;
+    struct node* dest_split = NULL;
     struct node* dest_prev = NULL;
-    size_t dest_offset = destpos;
+    size_t dest_shared_flag = 0;
+    size_t dest_offset = 0;
 
-    while (dest_node && dest_offset > dest_node->data_size + 1) {
-        dest_offset -= (dest_node->data_size + 1);
-        dest_prev = dest_node;
-        dest_node = dest_node->next;
+    identify_node(dest_track, destpos, &dest_split, &dest_prev, &dest_shared_flag, &dest_offset);
+    
+    
+    
+    //splitting the dest_node
+    struct node* dest_left = init_node();
+    struct node* dest_right = init_node();
+
+    dest_left->data_size = (dest_offset > 0) ? (dest_offset - 1) : 0;
+    printf("%ld\n", dest_left->data_size);
+    dest_right->data_size = dest_split->data_size - dest_offset;
+
+    dest_left->audio_data = malloc(sizeof(int16_t)*(dest_left->data_size + 1));
+    dest_right->audio_data = malloc(sizeof(int16_t)*(dest_right->data_size + 1));
+
+    memcpy(dest_left->audio_data, dest_split->audio_data, sizeof(int16_t) * (dest_left->data_size + 1));
+    memcpy(dest_right->audio_data, dest_split->audio_data + dest_offset, sizeof(int16_t) * (dest_right->data_size + 1));
+
+    dest_left->next = dest_right;
+    dest_right->next = dest_split->next;
+
+    dest_left->prev = dest_split->prev;
+    dest_right->prev = dest_left;
+
+    if(dest_left->prev){
+        dest_left->prev->next = dest_left;
+    }
+    if(dest_right->next){
+        dest_right->next->prev = dest_right;
     }
 
-    size_t remaining = len;
-    struct node* prev_new = NULL;
+    dest_right->shared = dest_split->shared;
+    if(dest_split->shared){
+        dest_split->shared->child = dest_right;
+    }
+    
+    if(dest_track->head == dest_split){
+        dest_track->head = dest_left;
+    }
+    dest_track->num_nodes++;
 
-    while (src_node && remaining > 0) {
-        size_t available = (src_node->data_size + 1) - src_offset;
-        size_t to_copy = (remaining < available) ? remaining : available;
+    struct node* src_split = NULL;
+    struct node* src_prev = NULL;
+    size_t src_shared_flag = 0;
+    size_t src_offset = 0;
 
-        struct node* new_node = malloc(sizeof(struct node));
-        new_node->prev = prev_new;
-        new_node->next = NULL;
-        new_node->shared = src_node;
-        new_node->next_shared = src_node->child;
-        new_node->prev_shared = NULL;
-        new_node->child = NULL;
-        new_node->num_shared = 0;
-        new_node->num_child = 0;
-        new_node->audio_data = src_node->audio_data + src_offset;
-        new_node->data_size = to_copy - 1;
-
-        if (src_node->child)
-            src_node->child->prev_shared = new_node;
-        src_node->child = new_node;
-        src_node->num_child++;
-
-        prev_new = new_node;
+    identify_node(src_track, srcpos, &src_split, &src_prev, &src_shared_flag, &src_offset);
 
 
-        remaining -= to_copy;
-        src_node = src_node->next;
-        src_offset = 0; // Only the first node might have an offset
+    //splitting the src node
+    if(src_offset + len <= src_split->data_size){
+        struct node* left = init_node();
+        struct node* middle = init_node();
+        struct node* right = init_node();
+
+        size_t left_size = src_offset - 1;
+        size_t middle_size = len - 1;
+        size_t right_size = src_split->data_size - (src_offset + len);
+
+        left->data_size = left_size;
+        left->audio_data = malloc(sizeof(int16_t) * (left_size + 1));
+        memcpy(left->audio_data, src_split->audio_data, sizeof(int16_t) * (left_size + 1));
+
+        middle->data_size = middle_size;
+        middle->audio_data = malloc(sizeof(int16_t) * (middle_size + 1));
+        memcpy(middle->audio_data, src_split->audio_data + src_offset, sizeof(int16_t) * (middle_size + 1));
+
+        right->data_size = right_size;
+        right->audio_data = malloc(sizeof(int16_t) * (right_size + 1));
+        memcpy(right->audio_data, src_split->audio_data + src_offset + len, sizeof(int16_t) * (right_size + 1));
+
+        left->next = middle;
+        middle->next = right;
+        right->next = src_split->next;
+
+        left->prev = src_split->prev;
+        middle->prev = left;
+        right->prev = middle;
+
+        if(left->prev){
+            left->prev->next = left;
+        }
+        if(right->next){
+            right->next->prev = right;
+        }
+
+
+        left->child = dest_left;
+        middle->child = dest_left;
+        right->child = dest_left;
+
+        dest_left->shared = middle;
+    
+        if(src_track->head == src_split){
+            src_track->head = left;
+        }
+        src_track->num_nodes += 2;
+
+    }
+    //splitting src track when srcpos to srcpos + len covers multiple nodes
+    else{
+        struct node* src_end = NULL;
+        struct node* src_end_prev = NULL;
+        size_t src_end_shared_flag = 0;
+        size_t src_end_offset = 0;
+
+        identify_node(src_track, srcpos + len, &src_end, &src_end_prev, &src_end_shared_flag, &src_end_offset);
+
+
+        // struct node* src_split = NULL;
+        // struct node* src_prev = NULL;
+        // size_t src_shared_flag = 0;
+        // size_t src_offset = 0;
+
+        struct node* start_left = init_node();
+        struct node* start_right = init_node();
+        struct node* end_left = init_node();
+        struct node* end_right = init_node();
+
+        start_left->data_size = src_offset - 1;
+        start_right->data_size = src_split->data_size - src_offset;
+        end_left->data_size = src_end_offset - 1;
+        end_right->data_size = src_end->data_size - src_end_offset;
+
+        start_left->audio_data = malloc(sizeof(int16_t) * (start_left->data_size + 1));
+        memcpy(start_left->audio_data, src_split->audio_data, sizeof(int16_t) * (start_left->data_size + 1));
+
+        start_right->audio_data = malloc(sizeof(int16_t) * (start_right->data_size + 1));
+        memcpy(start_right->audio_data, src_split->audio_data + src_offset, sizeof(int16_t) * (start_right->data_size + 1));
+
+        end_left->audio_data = malloc(sizeof(int16_t) * (end_left->data_size + 1));
+        memcpy(end_left->audio_data, src_end->audio_data, sizeof(int16_t) * (end_left->data_size + 1));
+
+        end_right->audio_data = malloc(sizeof(int16_t) * (end_right->data_size + 1));
+        memcpy(end_right->audio_data, src_end->audio_data + src_end_offset, sizeof(int16_t) * (end_right->data_size + 1));
+
+        start_left->next = start_right;
+        start_right->next = src_split->next;
+
+        if(src_split->next){
+            src_split->next->prev = start_right;
+        }
+        
+
+        end_left->next = end_right;
+        end_right->next = src_end->next;
+
+        if(src_end->next){
+            end_right->next->prev = end_right;
+        }
+        
+        start_left->prev = src_split->prev;
+        start_right->prev = start_left;
+        end_left->prev = src_end->prev;
+        end_right->prev = end_left;
+
+        if(src_split->prev){
+            start_left->prev->next = start_left;
+        }
+        if(src_split == src_track->head){
+            src_track->head = start_left;
+        }
+
+        struct node* cur = start_right;
+        struct node* prev_share = NULL;
+
+        
+        while (true) {
+            if (cur == end_right) {
+                cur->next_shared = NULL;
+                break;
+            }
+            cur->prev_shared = prev_share;
+            if (prev_share) prev_share->next_shared = cur;
+
+            prev_share = cur;
+            cur = cur->next;
+        }
+
+        dest_left->shared = start_right;
+        dest_track->num_nodes+=3;
+
+        free(src_end->audio_data);
+        free(src_end);
+
+
     }
 
-    struct node* new_head = prev_new;
-    while (new_head && new_head->prev)
-        new_head = new_head->prev;
-
-    struct node* new_tail = prev_new;
-
-    if (!dest_prev) {
-
-        new_tail->next = dest_track->head;
-        if (dest_track->head)
-            dest_track->head->prev = new_tail;
-        dest_track->head = new_head;
-    } else {
-
-        new_head->prev = dest_prev;
-        new_tail->next = dest_prev->next;
-        if (dest_prev->next)
-            dest_prev->next->prev = new_tail;
-        dest_prev->next = new_head;
-    }
-
-
-    size_t new_nodes = 0;
-    struct node* tmp = new_head;
-    while (tmp) {
-        new_nodes++;
-        tmp = tmp->next;
-        if (tmp == new_tail->next) break;
-    }
-    dest_track->num_nodes += new_nodes;
 
 
 
@@ -833,11 +749,11 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
     
     */
 
-    // free(dest_split->audio_data);
-    // free(src_split->audio_data);
-    // free(dest_split);
+    free(dest_split->audio_data);
+    free(src_split->audio_data);
+    free(dest_split);
     
-    // free(src_split);
+    free(src_split);
     
     
     
