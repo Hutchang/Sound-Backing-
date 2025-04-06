@@ -350,7 +350,7 @@ bool tr_delete_range(struct sound_seg* track, size_t pos, size_t len) {
 
     if(len < cur->data_size - offset){
         // will need to be changed with tr_insert restrictions
-        for(int i = offset; i - offset <= len; i++){
+        for(int i = offset; i + len < cur->data_size; i++){
             cur->audio_data[i] = cur->audio_data[len+i];
         }
         cur->data_size -= len;
