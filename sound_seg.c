@@ -529,7 +529,7 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
     struct node* dest_left = init_node();
     struct node* dest_right = init_node();
 
-    dest_left->data_size = dest_offset - 1;
+    dest_left->data_size = (dest_offset > 0) ? (dest_offset - 1) : 0;
     dest_right->data_size = dest_split->data_size - dest_offset;
 
     dest_left->audio_data = malloc(sizeof(int16_t)*(dest_left->data_size + 1));
