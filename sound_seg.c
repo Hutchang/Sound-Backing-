@@ -571,7 +571,7 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
 
     //splitting the src node
-    if(src_offset + len <= src_split->data_size){
+    if(src_offset + len <= src_split->data_size + 1){
         struct node* left = init_node();
         struct node* middle = init_node();
         struct node* right = init_node();
