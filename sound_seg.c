@@ -544,7 +544,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
     free(ad_data);
 
     if(length > 0){
-        result[length - 1] = '\0'
+        result[length - 1] = '\0';
     }
     return result;
 
