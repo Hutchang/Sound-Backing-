@@ -95,9 +95,7 @@ void wav_save(const char* fname, int16_t* src, size_t len){
     fclose(file);
 }
 
-// Initialize a new sound_seg object
-struct sound_seg* tr_init() {
-    struct sound_seg  *track = (struct sound_seg*)malloc(sizeof(struct sound_seg));
+struct node* init_node(){
     struct node* n = (struct node*)malloc(sizeof(struct node));
     n-> audio_data = (int16_t*)malloc(sizeof(int16_t) * 1);
 
@@ -110,6 +108,14 @@ struct sound_seg* tr_init() {
     n -> num_shared = 0;
     n -> num_child = 0;
     n -> data_size = 0;
+
+    return n;
+}
+
+// Initialize a new sound_seg object
+struct sound_seg* tr_init() {
+    struct sound_seg  *track = (struct sound_seg*)malloc(sizeof(struct sound_seg));
+    struct node* n = init_node();
 
     track -> head = n;
     track -> num_nodes = 1;
@@ -191,12 +197,6 @@ void identify_node(struct sound_seg* track, size_t target,
 
 // Read len elements from position pos into dest
 void tr_read(struct sound_seg* track, int16_t* dest, size_t pos, size_t len) {
-    // if(track->num_nodes == 0){
-    //     int16_t *data = (track -> head)->audio_data;
-    //     for(size_t i = 0; i < len; i++){
-    //         *(dest + i) = *(data + i + pos);
-    //     } 
-    // }
     if(track->num_nodes >= 1){
         struct node* cur = NULL;
         struct node* prev = NULL;
@@ -521,9 +521,7 @@ char* tr_identify(struct sound_seg* target, struct sound_seg* ad){
 
 
 // Insert a portion of src_track into dest_track at position destpos
-void tr_insert(struct sound_seg* src_track,
-            struct sound_seg* dest_track,
-            size_t destpos, size_t srcpos, size_t len) {
+void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t destpos, size_t srcpos, size_t len) {
 
     struct node* dest_split = NULL;
     struct node* dest_prev = NULL;
@@ -538,8 +536,136 @@ void tr_insert(struct sound_seg* src_track,
     size_t src_offset = 0;
 
     identify_node(src_track, srcpos, &src_split, &src_prev, &src_shared_flag, &src_offset);
+    
+    
+    
+    //splitting the dest_node
+    struct node* dest_left = init_node();
+    struct node* dest_right = init_node();
 
-    // need to split src_track
+    dest_left->data_size = dest_offset - 1;
+    dest_right->data_size = dest_split->data_size - dest_offset;
+
+    dest_left->audio_data = malloc(sizeof(int16_t)*(dest_left->data_size + 1));
+    dest_right->audio_data = malloc(sizeof(int16_t)*(dest_right->data_size + 1));
+
+    memcpy(dest_left->audio_data, dest_split->audio_data, sizeof(int16_t) * (dest_left->data_size + 1));
+    memcpy(dest_right->audio_data, dest_split->audio_data + dest_offset, sizeof(int16_t) * (dest_right->data_size + 1));
+
+    dest_left->next = dest_right;
+    dest_right->next = dest_split->next;
+
+    dest_left->prev = dest_split->prev;
+    dest_right->prev = dest_left;
+
+    if(dest_left->prev){
+        dest_left->prev->next = dest_left;
+    }
+    if(dest_right->next){
+        dest_right->next->prev = dest_right;
+    }
+
+    dest_right->shared = dest_split->shared;
+    if(dest_split->shared){
+        dest_split->shared->child = dest_right;
+    }
+    
+
+    if(dest_shared_flag == 1){
+        if(dest_prev->shared == dest_split){
+            dest_prev->shared = dest_left;
+        }
+        else{
+            dest_left->prev_shared = src_split->prev_shared;
+        }
+        dest_left->next_shared = dest_right;
+        dest_right->next_shared = dest_split->next_shared;
+
+        dest_left->prev_shared = dest_split->prev_shared;
+        dest_right->prev_shared = dest_left;
+    }
+
+
+
+
+    //splitting the src node
+    if(src_offset + len <= src_split->data_size){
+        struct node* left = init_node();
+        struct node* middle = init_node();
+        struct node* right = init_node();
+
+        size_t left_size = src_offset - 1;
+        size_t middle_size = len - 1;
+        size_t right_size = src_split->data_size - (src_offset + len);
+
+        left->data_size = left_size;
+        left->audio_data = malloc(sizeof(int16_t) * (left_size + 1));
+        memcpy(left->audio_data, src_split->audio_data, sizeof(int16_t) * (left_size + 1));
+
+        middle->data_size = middle_size;
+        middle->audio_data = malloc(sizeof(int16_t) * (middle_size + 1));
+        memcpy(middle->audio_data, src_split->audio_data + src_offset, sizeof(int16_t) * (middle_size + 1));
+
+        right->data_size = right_size;
+        right->audio_data = malloc(sizeof(int16_t) * (right_size + 1));
+        memcpy(right->audio_data, src_split->audio_data + src_offset + len, sizeof(int16_t) * (right_size + 1));
+
+        left->next = middle;
+        middle->next = right;
+        right->next = src_split->next;
+
+        left->prev = src_split->prev;
+        middle->prev = left;
+        right->prev = middle;
+
+        if(left->prev){
+            left->prev->next = left;
+        }
+        if(right->next){
+            right->next->prev = right;
+        }
+
+
+        if(src_shared_flag == 1){
+            //need to rework with overlap 
+            if(src_prev->shared == src_split){
+                src_prev->shared = left;
+            }
+            else{
+                left->prev_shared = src_split->prev_shared;
+            }
+
+            left->next_shared = middle;
+            middle->next_shared = right;
+            right->next_shared = src_split->next_shared;
+
+            left->prev_shared = src_split->prev_shared;
+            middle->prev_shared = left;
+            right->prev_shared = middle;
+
+        }
+
+        left->child = dest_left;
+        middle->child = dest_left;
+        right->child = dest_left;
+
+        dest_left->shared = middle;
+    
+
+
+    }
+    //splitting src track when srcpos to srcpos + len covers multiple nodes
+    else{
+            size_t nodes_num = 0;
+        size_t counter = srcpos;
+        while(counter < srcpos + len){
+            break;
+        }
+    }
+
+
+
+    // need to split src_track into 3
     // need to split dest_track at destpos 
 
     /*
