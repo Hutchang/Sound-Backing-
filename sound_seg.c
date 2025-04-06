@@ -684,7 +684,7 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         right->child = dest_left;
 
         if(dest_offset == 0){
-            dest_split->shared_before = middle;
+            dest_prev->shared = middle;
         }
         else{
             dest_left->shared = middle;
