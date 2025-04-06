@@ -717,10 +717,9 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
     free(dest_split->audio_data);
     free(dest_split);
-    if(src_track != dest_track){
-        free(src_split->audio_data);
-        free(src_split);
-    }
+    free(src_split->audio_data);
+    free(src_split);
+    
     
     
 }
