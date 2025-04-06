@@ -583,6 +583,13 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
         dest_left->prev_shared = dest_split->prev_shared;
         dest_right->prev_shared = dest_left;
+
+        if(dest_left->prev_shared){
+            dest_left->prev_shared->next_shared = dest_left;
+        }
+        if(dest_right->next_shared){
+            dest_right->next_shared->prev_shared = dest_right;
+        }
     }
 
     if(dest_track->head == dest_split){
@@ -712,7 +719,10 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
     free(dest_split->audio_data);
     free(dest_split);
-    free(src_split->audio_data);
-    free(src_split);
+    if(src_track != dest_track){
+        free(src_split->audio_data);
+        free(src_split);
+    }
+    
     
 }
