@@ -733,10 +733,10 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
                 cur->next_shared = NULL;
                 break;
             }
-            cur->prev_shared = prev_shared;
-            if (prev_shared) prev_shared->next_shared = cur;
+            cur->prev_shared = prev_share;
+            if (prev_share) prev_share->next_shared = cur;
 
-            prev_shared = cur;
+            prev_share = cur;
             cur = cur->next;
         }
 
