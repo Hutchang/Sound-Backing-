@@ -529,13 +529,6 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
     size_t dest_offset = 0;
 
     identify_node(dest_track, destpos, &dest_split, &dest_prev, &dest_shared_flag, &dest_offset);
-
-    struct node* src_split = NULL;
-    struct node* src_prev = NULL;
-    size_t src_shared_flag = 0;
-    size_t src_offset = 0;
-
-    identify_node(src_track, srcpos, &src_split, &src_prev, &src_shared_flag, &src_offset);
     
     
     
@@ -597,7 +590,12 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
     }
     dest_track->num_nodes++;
 
+    struct node* src_split = NULL;
+    struct node* src_prev = NULL;
+    size_t src_shared_flag = 0;
+    size_t src_offset = 0;
 
+    identify_node(src_track, srcpos, &src_split, &src_prev, &src_shared_flag, &src_offset);
 
 
     //splitting the src node
