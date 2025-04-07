@@ -318,11 +318,11 @@ void tr_write(struct sound_seg* track, int16_t* src, size_t pos, size_t len) {
 
             else if(cur == NULL && prev->shared == NULL){
                 size_t old_size = prev->data_size;
-                prev->data_size = pos + len - copied;
+                prev->data_size += len - copied;
                 prev->audio_data = realloc(prev->audio_data, sizeof(int16_t)*(prev->data_size + 1));
                 cur = prev;
-                for(size_t i = old_size; i < prev->data_size + 1 && copied < len; i++){
-                    *((prev->audio_data)+ i) = src[copied++];
+                for(size_t i = old_size + 1; i < prev->data_size + 1 && copied < len; i++){
+                    (prev->audio_data)[i] = src[copied++];
                 }
                 break;
             }
@@ -593,8 +593,8 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         for(int i = 0; i < dest_offset; i++){
             dest_left->audio_data[i] = dest_split->audio_data[i];
         }
-        for(int i = 0; i + dest_offset + 1 < dest_right->data_size + 1; i++){
-            dest_right->audio_data[i] = dest_split->audio_data[i + dest_offset + 1];
+        for(int i = 0; i + dest_offset < dest_right->data_size + 1; i++){
+            dest_right->audio_data[i] = dest_split->audio_data[i + dest_offset];
         }
 
         // handle dest_left links
@@ -665,18 +665,15 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
             right->next->prev = right;
         }
 
-
-        left->child = dest_left;
         middle->child = dest_left;
-        right->child = dest_left;
 
-        if(dest_offset == 0){
-            dest_prev->shared = middle;
-        }
-        else{
-            dest_left->shared = middle;
-        }
-        
+        // if(dest_offset == 0){
+        //     dest_prev->shared = middle;
+        // }
+        // else{
+            
+        // }
+        dest_left->shared = middle;
     
         if(src_track->head == src_split){
             src_track->head = left;
@@ -692,12 +689,6 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         size_t src_end_offset = 0;
 
         identify_node(src_track, srcpos + len, &src_end, &src_end_prev, &src_end_shared_flag, &src_end_offset);
-
-
-        // struct node* src_split = NULL;
-        // struct node* src_prev = NULL;
-        // size_t src_shared_flag = 0;
-        // size_t src_offset = 0;
 
         struct node* start_left = init_node();
         struct node* start_right = init_node();
