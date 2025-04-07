@@ -636,7 +636,7 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
         size_t left_size = src_offset - 1;
         size_t middle_size = len - 1;
-        size_t right_size = src_split->data_size - (src_offset + len);
+        size_t right_size = src_split->data_size - (src_offset + len) + 1;
 
         left->data_size = left_size;
         left->audio_data = realloc(left->audio_data, sizeof(int16_t) * (left_size + 1));
