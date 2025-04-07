@@ -590,11 +590,11 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
         dest_left->audio_data = realloc(dest_left->audio_data, sizeof(int16_t)*(dest_offset));
         dest_right->audio_data = realloc(dest_right->audio_data, sizeof(int16_t)*(dest_right->data_size + 1));
 
-        for(int i = 0; i < dest_offset + 1; i++){
+        for(int i = 0; i < dest_offset; i++){
             dest_left->audio_data[i] = dest_split->audio_data[i];
         }
-        for(int i = dest_offset; i < dest_right->data_size + 1; i++){
-            dest_right->audio_data[i] = dest_split->audio_data[i];
+        for(int i = 0; i + dest_offset + 1 < dest_right->data_size + 1; i++){
+            dest_right->audio_data[i] = dest_split->audio_data[i + dest_offset + 1];
         }
 
         // handle dest_left links
