@@ -648,7 +648,7 @@ void tr_insert(struct sound_seg* src_track, struct sound_seg* dest_track, size_t
 
         right->data_size = right_size;
         right->audio_data = realloc(right->audio_data, sizeof(int16_t) * (right_size + 1));
-        memcpy(right->audio_data, src_split->audio_data + src_offset + len, sizeof(int16_t) * (right_size + 1));
+        memcpy(right->audio_data, src_split->audio_data + src_offset + len - 1, sizeof(int16_t) * (right_size + 1));
 
         left->next = middle;
         middle->next = right;
